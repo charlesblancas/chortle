@@ -718,3 +718,15 @@ test("completed daily game survives storage and remains restorable", () => {
     assert.equal(writeSavedGame(browserStorage, key, completed), true);
     assert.deepEqual(readSavedGame(browserStorage, key), completed);
 });
+
+test("duplicate letters keep confirmed green chess moves and shortcuts", () => {
+    const wordScore = scoreWord("BAAAL", "BANAL");
+    assert.deepEqual(wordScore, [2, 2, 0, 2, 2]);
+    const actions = [
+        { letter: "B", uci: "b1b2", reply: "h7h6", moveCorrect: true },
+        { letter: "A", uci: "a1a2", reply: "h6h5", moveCorrect: true },
+        { letter: "A", uci: "a2a3", reply: "h5h4", moveCorrect: true },
+    ];
+    assert.equal(chessMoveStatus(actions[2], wordScore[2], ["b1b2", "a1a2", "a2a3"]), 2);
+    assert.equal(confirmedMoveShortcut("A", actions.slice(0, 2), ["BAAAL"], [wordScore], [actions]), "a2a3");
+});

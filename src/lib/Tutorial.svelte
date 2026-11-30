@@ -72,7 +72,7 @@
     <div class="practice-board">
         <QueuedChessBoard actions={state.rows[state.row].actions} requiredMoves={3} {placedMoves} canPlace={(action) => step.kind === "key" && step.key === action.letter} undoDisabled on:place={(event) => input(event.detail)}>
         {#key `${boardReset}:${state.index}`}
-            <Chess fen={lesson.fen} replay playable replayFen={state.fen} replayMove={state.lastMove} replayArrow={arrow} disabled={step.kind !== "move"} idPrefix="tutorial-chess" {pieceSet} on:replayMove={(event) => update(session.move(event.detail.uci))} />
+            <Chess fen={lesson.fen} replay playable warmEngine={false} replayFen={state.fen} replayMove={state.lastMove} replayArrow={arrow} disabled={step.kind !== "move"} idPrefix="tutorial-chess" {pieceSet} on:replayMove={(event) => update(session.move(event.detail.uci))} />
         {/key}
         </QueuedChessBoard>
     </div>

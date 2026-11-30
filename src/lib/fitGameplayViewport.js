@@ -17,7 +17,7 @@ export function fitGameplayViewport(node) {
         const board = node.querySelector('.replay-board, .live-play .chess');
         if (!board) return;
         const bottom = Math.min(window.innerHeight, window.visualViewport?.height ?? window.innerHeight);
-        const budget = () => board.getBoundingClientRect().width + bottom - main.getBoundingClientRect().bottom - 8;
+        const budget = () => board.getBoundingClientRect().width + bottom - (main.getBoundingClientRect().bottom + window.scrollY) - 8;
         if (window.innerWidth <= 510 && budget() < 160) node.classList.add('viewport-compact');
         const limit = Math.floor(budget());
         if (limit < board.getBoundingClientRect().width) {
@@ -31,7 +31,10 @@ export function fitGameplayViewport(node) {
     resize.observe(main);
     const content = new MutationObserver(schedule);
     content.observe(node, { childList: true, subtree: true, characterData: true });
-    const modal = new MutationObserver(schedule);
+    const modal = new MutationObserver(() => {
+        if (!disposed && document.body.style.position !== 'fixed') fit();
+        else schedule();
+    });
     modal.observe(document.body, { attributes: true, attributeFilter: ['style'] });
     window.addEventListener('resize', schedule);
     window.visualViewport?.addEventListener('resize', schedule);

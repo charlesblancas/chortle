@@ -8,12 +8,14 @@ You play two games at once: a chess puzzle and Wordle. Every turn, you guess a w
 ## How we built it
 It was built with Svelte and deployed on Netlify.
 
-## Development tests
+## Development & verification
 
-Run the standalone word/move pipeline tests with:
+Run all unit tests, E2E tests, and production builds with:
 
 ```sh
-npm run test:pipeline
+npm test
+npm run test:e2e
+npm run build
 ```
 
 When the Vite dev server is running, visual fixtures are available from the
@@ -66,14 +68,9 @@ deduplicated review unions are `wordlist_union_curated_wordle.csv` (and
 and `wordlist_union_audit.json` for structural checks. All 997 curated words
 are present in both source dictionaries.
 
-## Challenges we ran into
-Doing this project solo was challenging. I had to conceive of the idea and look for people such as mentors or my fellow hackers to validate/critique them and to playtest the product at different stages. Coding it all by myself was also an interesting challenge, as I had all the control of the project architecture.
+## Daily schedule
 
-## Accomplishments that we're proud of
-I am really proud that I was able to take an idea from conception to completion. I am also happy that it is something I enjoy and would love to actually use.
+Chortle rotates through 1,644 validated daily puzzles in `src/games/final_games.js`
+starting from `2026-09-01` (using local calendar dates across DST transitions),
+with client-side Stockfish 19 Lite WASM analysis in the post-game Solution Viewer.
 
-## What we learned
-This was mostly a refresher in Svelte, and I can see that I can work faster and have improved. As for something new, it's a bit niche, but I can now set up a chessboard in Svelte.
-
-## What's next for Chortle
-Right now, it's randomly creating games to streamline the demo process, but I will make it function like the other dles, where it resets every day, as that is how I enjoy these types of games.

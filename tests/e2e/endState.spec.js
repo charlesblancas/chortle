@@ -36,7 +36,7 @@ for (const rows of [4, 5]) {
         await expect(result.locator('[aria-label="Result grid"]')).not.toHaveText('');
         await result.getByRole('button', { name: 'Share result' }).click();
         await expect(result.getByRole('button', { name: 'Copied', exact: true })).toBeVisible();
-        expect(await page.evaluate(() => window.sharedEndResult)).toContain(`CHORTLE BETA #0001 X/${rows}`);
+        expect(await page.evaluate(() => window.sharedEndResult)).toContain(`CHORTLE #0001 X/${rows}`);
         await result.getByRole('button', { name: 'View solution' }).click();
         await page.getByRole('button', { name: 'Show next move' }).click();
         await page.reload();

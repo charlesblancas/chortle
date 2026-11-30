@@ -185,7 +185,7 @@ export function createReplaySession({
                     next.evaluation = cached.score;
                     next.mate = cached.mate;
                     next.evaluationSource = cached.verified
-                        ? `Stockfish depth ${cached.depth} (cached)`
+                        ? `Stockfish depth ${cached.depth}, cached`
                         : `Stockfish depth ${cached.depth} from the suggested move (checking)`;
                 } else if (!analysisHasStarted) {
                     next.evaluation = fallback;
@@ -208,6 +208,16 @@ export function createReplaySession({
                 state = next;
                 if (arrowFor(result.move, "blue")) setArrows(canonicalMove, result.move);
                 else publish();
+            },
+            onError: () => {
+                if (state.evaluationSource !== "Previous position (checking)") return;
+                state = {
+                    ...state,
+                    evaluation: fallback,
+                    mate: undefined,
+                    evaluationSource: "material fallback",
+                };
+                publish();
             },
         });
     }

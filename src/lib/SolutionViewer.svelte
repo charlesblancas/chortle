@@ -43,7 +43,7 @@
     $: whiteShare = evaluationPercent(replay.evaluation);
     $: evaluationText = evaluationLabel(replay.evaluation, replay.mate);
     $: positionText = customPosition
-        ? `Custom position · ${replay.customBaseIndex}/${positions.length - 1}`
+        ? "Custom position"
         : positionIndex === 0
         ? "Puzzle start"
         : `Move ${positionIndex}: ${position.san} (${position.move.toUpperCase()})`;
@@ -88,7 +88,7 @@
 </script>
 
 <div class="solution-viewer" aria-label="Solution chessboard">
-    <p class="position" aria-live="polite">{positionText} · {positionIndex}/{positions.length - 1}</p>
+    <p class="position" aria-live="polite">{positionText} · {customPosition ? replay.customBaseIndex : positionIndex}/{positions.length - 1}</p>
 
     <div class="replay-board" data-arrow-source={replay.arrowSource} aria-label={replay.arrowSource === "both" ? "Puzzle continuation and Stockfish suggestion arrows" : replay.arrowSource === "puzzle" ? "Puzzle continuation arrow" : replay.arrowSource === "stockfish" ? "Stockfish suggestion arrow" : "No move suggestion arrow"}>
         <Chess {fen} {pieceSet} replay={true} replayFen={replay.boardFen} replayMove={displayMove} replayArrows={replay.replayArrows} playable={interactive} readOnly={!interactive} disabled={!interactive} on:replayMove={handleReplayMove} />

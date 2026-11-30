@@ -76,3 +76,30 @@ test("ordinary evaluations keep deepening until cancelled", async () => {
     assert.deepEqual(h.calls, [2, 3, 4, 5, 6]);
     assert.ok(h.saved.every((result) => !result.analysisComplete));
 });
+
+test("50-move draw requires no engine search", async () => {
+    const h = harness([]);
+    await h.run("4k3/8/8/8/8/8/8/4K2R w - - 100 60");
+    assert.deepEqual(h.calls, []);
+    assert.equal(h.updates[0].result.score, 0);
+    assert.equal(h.updates[0].depth, 0);
+});
+
+test("notifies onError when Stockfish fails or times out", async () => {
+    let errors = 0;
+    let analyzeCalls = 0;
+    const coordinator = createAnalysisCoordinator({
+        getCached: () => null,
+        nextDepth: () => 2,
+        analyze: async () => {
+            analyzeCalls += 1;
+            throw new Error("Stockfish worker failed");
+        },
+        cache: () => {},
+    });
+    await coordinator.start("test-position", "", {
+        onError: () => { errors += 1; },
+    });
+    assert.equal(analyzeCalls, 1);
+    assert.equal(errors, 1);
+});

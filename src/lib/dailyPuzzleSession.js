@@ -19,7 +19,7 @@ function undoQueuedMove(word, actions) {
     return { word, actions: actions.slice(0, -1) };
 }
 function lineGuessError(word, actions, requiredMoves) {
-    if (actions.length !== requiredMoves) return `Play ${requiredMoves} chess moves before submitting.`;
+    if (actions.length !== requiredMoves) return `Play ${requiredMoves} chess ${requiredMoves === 1 ? "move" : "moves"} before submitting.`;
     if (word.length !== 5) return "Not enough letters";
     if ([...word].filter(letter => FILE_LETTERS.includes(letter)).join("") !== actions.map(action => action.letter).join("")) return "Use every queued chess letter in order.";
     return "";
@@ -135,6 +135,12 @@ export function createDailyPuzzleSession({ game, storage, storageKey = "", legac
             state.mated = isPlayerMatedAfterReply(chess, playerColor, action.reply);
             state.terminal = chess.isGameOver();
             Object.assign(action, { mated: state.mated, terminal: state.terminal, pending: false });
+        } catch {
+            if (disposed || token !== revision) return false;
+            action.reply = "";
+            state.mated = false;
+            state.terminal = chess.isGameOver();
+            Object.assign(action, { mated: false, terminal: state.terminal, pending: false });
         } finally {
             if (!disposed && token === revision) { state.thinking = false; persist(); publish(); }
         }

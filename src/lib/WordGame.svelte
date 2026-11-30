@@ -24,7 +24,7 @@
     let gameBoard;
     let lineStatus;
     const day = dailyPuzzleIndex();
-    const selectedDay = Number.isFinite(dayOverride) ? Math.max(1, Math.floor(dayOverride)) : day;
+    const selectedDay = Number.isFinite(dayOverride) ? Math.max(1, Math.floor(dayOverride)) : fixture ? 1 : day;
     const dailyGame = games[(selectedDay - 1) % games.length];
     const game = fixture?.game || dailyGame;
     const answer = game.word.toUpperCase();
@@ -176,7 +176,7 @@
     {:else}
         <div class="live-play">
             <QueuedChessBoard {actions} {requiredMoves} placedMoves={$session.placedMoves} disabled={guesses[currentRow].length >= 5 || engineThinking || promotionPending || $showInstructions} undoDisabled={engineThinking || promotionPending || $showInstructions} bind:statusElement={lineStatus} on:place={(event) => input(event.detail)} on:undo={undoBoardMove}>
-            <Chess bind:this={gameBoard} fen={game.fen} {session} position={$session} {mated} {terminal} {pieceSet} disabled={$showInstructions || $session.boardDisabled} {highlightFile} on:commit={focusLineInput} on:promotion={(event) => session.setPromotionPending(event.detail.active)} />
+            <Chess bind:this={gameBoard} fen={game.fen} {session} position={$session} {mated} {terminal} terminalNeedsUndo={terminal && actions.length < requiredMoves} {pieceSet} disabled={$showInstructions || $session.boardDisabled} {highlightFile} on:commit={focusLineInput} on:promotion={(event) => session.setPromotionPending(event.detail.active)} />
             </QueuedChessBoard>
             <Keyboard {keyStatuses} on:key={(event) => input(event.detail.key)} />
         </div>

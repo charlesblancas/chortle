@@ -53,8 +53,8 @@ button {
   cursor: pointer;
 }
 @media (hover: hover) {
-  button:hover,
-  button.action-button:hover { color: var(--panel); background: var(--burgundy); border-color: var(--burgundy); }
+  button:not(:disabled):hover,
+  button.action-button:not(:disabled):hover { color: var(--panel); background: var(--burgundy); border-color: var(--burgundy); }
 }
 button:focus { outline: none; }
 button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }

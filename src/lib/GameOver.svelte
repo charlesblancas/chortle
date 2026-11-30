@@ -44,8 +44,8 @@
         }).filter(Boolean).join("\n");
     }
     $: extraMovesMessage = solved && extraMoves === 0 ? "Perfect game! No extra moves." : `Extra moves: ${extraMoves}`;
-    $: shareMessage = `CHORTLE BETA #${String(day).padStart(4, "0")} ${solved ? attempts : "X"}/${maxAttempts}\nhttps://chortle.charlesblancas.com\n${gameSummary}\n${extraMovesMessage}`;
-    $: shareTitle = `CHORTLE BETA #${String(day).padStart(4, "0")}`;
+    $: shareMessage = `CHORTLE #${String(day).padStart(4, "0")} ${solved ? attempts : "X"}/${maxAttempts}\nhttps://chortle.charlesblancas.com\n${gameSummary}\n${extraMovesMessage}`;
+    $: shareTitle = `CHORTLE #${String(day).padStart(4, "0")}`;
 
     function fallbackCopy(text) {
         if (typeof document === "undefined" || typeof document.execCommand !== "function") return false;

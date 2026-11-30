@@ -14,8 +14,10 @@
     // a draw. Keep it separate from `mated` so an off-line move that ends the
     // game does not display the wrong banner or leave the row half-live.
     export let terminal = false;
+    export let terminalNeedsUndo = false;
     export let highlightFile = "";
     export let readOnly = false;
+    export let warmEngine = true;
     export let replay = false;
     export let replayFen = "";
     export let replayMove = "";
@@ -78,6 +80,10 @@
         legalDestinations = result;
         return legalDestinations;
     }
+    function hasBoardDimensions() {
+        const box = chessRoot?.querySelector(".cg-wrap")?.getBoundingClientRect();
+        return Boolean(box && box.width > 0 && box.height > 0);
+    }
     function setup() {
         const turnColor = chess.turn() === "w" ? "white" : "black";
         const playerTurn = turnColor === playerColor;
@@ -88,8 +94,14 @@
             turnColor,
             viewOnly: readOnly || disabled || terminal || engineThinking || (!playable && !playerTurn) || Boolean(promotionPending),
         };
-        if (replay) config.lastMove = replayMove ? [replayMove.slice(0, 2), replayMove.slice(2, 4)] : undefined;
-        if (replay) config.drawable = { enabled: false, visible: true, autoShapes: replayShapes };
+        if (replay) {
+            config.lastMove = replayMove ? [replayMove.slice(0, 2), replayMove.slice(2, 4)] : undefined;
+            if (!replayShapes.length || hasBoardDimensions()) {
+                config.drawable = { enabled: false, visible: true, autoShapes: replayShapes };
+            } else if (typeof requestAnimationFrame === "function") {
+                requestAnimationFrame(() => { if (chessground) setup(); });
+            }
+        }
         // Chessground has already animated the pawn to its final rank when
         // the promotion chooser opens. Keep that visual move in place until
         // the player picks a piece; all other setup calls render the logic
@@ -114,7 +126,7 @@
             orientation,
             coordinates: false,
             lastMove: displayMove ? [displayMove.slice(0, 2), displayMove.slice(2, 4)] : undefined,
-            ...(replay ? { drawable: { enabled: false, visible: true, autoShapes: replayShapes } } : {}),
+            ...(replay && (!replayShapes.length || hasBoardDimensions()) ? { drawable: { enabled: false, visible: true, autoShapes: replayShapes } } : {}),
         });
         setup();
     }
@@ -310,7 +322,7 @@
     onMount(() => {
         rebuild();
         last = signature;
-        if (!readOnly) warmStockfish();
+        if (!readOnly && warmEngine) warmStockfish();
     });
 </script>
 
@@ -323,7 +335,7 @@
             {#if highlightIndex >= 0}<div class="file-highlight" style={`left: ${highlightIndex * 12.5}%`}></div>{/if}
             <div class="board-visual" aria-hidden="true"><Chessground bind:this={chessground} fen={replay ? replayFen : undefined} {orientation} coordinates={false} config={{ movable: { events: { after } }, events: { select: syncSelection } }} /></div>
             {#if mated}<div class="mate-banner" role="status">You are mated. Use Undo move to revise your line.</div>
-            {:else if terminal}<div class="mate-banner" role="status">Position ended. Finish the word to submit this guess.</div>{/if}
+            {:else if terminal}<div class="mate-banner" role="status">{terminalNeedsUndo ? "Position ended. Use Undo move to revise your line." : "Position ended. Finish the word to submit this guess."}</div>{/if}
             {#if promotionPending}
                 <div class="promotion-layer" role="presentation" on:click|stopPropagation>
                     <div class="promotion-dialog" bind:this={promotionDialog} role="dialog" aria-modal="true" aria-labelledby="promotion-title" tabindex="-1">

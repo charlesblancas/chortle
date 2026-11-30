@@ -103,11 +103,11 @@ export function scoreWord(guess, target) {
  * the tile, retain the ordinary Wordle color so it does not look split.
  */
 export function chessMoveStatus(action, letterStatus, solutionMoves = []) {
-    // An absent file letter has no matching move anywhere in the answer.
-    // Keep the tile gray rather than implying the move is merely misplaced.
-    if (letterStatus === 0) return 0;
     if (!action) return letterStatus;
     if (action.moveCorrect) return 2;
+    // An absent file letter with an unconfirmed move has no matching move
+    // anywhere in the answer. Keep the tile gray rather than implying it is misplaced.
+    if (letterStatus === 0) return 0;
     return solutionMoves.includes(action.uci) ? 1 : 0;
 }
 
@@ -193,7 +193,11 @@ export function confirmedMoveShortcut(letter, actions, guesses, statuses, action
             const index = step++;
             const candidate = history[index];
             if (index !== actions.length || !candidate?.moveCorrect || candidate.pending) continue;
-            if (guesses[row][column] !== letter || ![1, 2].includes(statuses[row]?.[column])) continue;
+            if (guesses[row][column] !== letter) continue;
+            const status = statuses[row]?.[column];
+            const hasWordMatch = status === 1 || status === 2
+                || (status === 0 && [...guesses[row]].some((ch, idx) => ch === letter && [1, 2].includes(statuses[row]?.[idx])));
+            if (!hasWordMatch) continue;
             if (actions.every((action, i) => history[i]?.moveCorrect
                 && action.uci === history[i].uci && action.reply === history[i].reply)) return candidate.uci;
         }

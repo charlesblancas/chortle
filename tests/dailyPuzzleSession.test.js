@@ -249,3 +249,12 @@ test("invalid queue order or mode cannot restore a partial Line save", async () 
     }
     session.destroy();
 });
+
+test("uses singular move wording when a puzzle requires one chess move", () => {
+    const oneMoveGame = games.find(item => [...item.word].filter(l => "abcdefgh".includes(l)).length === 1);
+    const session = create({ game: oneMoveGame });
+    type(session, "PIOUS");
+    session.input("Enter");
+    assert.equal(session.snapshot().message, "Play 1 chess move before submitting.");
+    session.destroy();
+});

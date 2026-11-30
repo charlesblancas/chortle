@@ -12,8 +12,9 @@
         window.history.replaceState(window.history.state, '', pageUrl.pathname + pageUrl.search + pageUrl.hash);
     }
 
+    const rawDay = new URLSearchParams(window.location.search).get("day");
     const fixture = import.meta.env.DEV ? fixtureById(new URLSearchParams(window.location.search).get("fixture")) : null;
-    const dayOverride = import.meta.env.DEV ? Number(new URLSearchParams(window.location.search).get("day")) : NaN;
+    const dayOverride = import.meta.env.DEV && rawDay !== null && rawDay.trim() !== "" ? Number(rawDay) : NaN;
     const PIECE_SET_KEY = "chortle:piece-set-v2";
     const PIECE_SETS = new Set(["glyph", "chessnut", "cburnett", "merida", "mono"]);
     const storage = safeStorage();
@@ -34,7 +35,7 @@
     <header class="masthead">
         <div class="branding">
             <p class="edition">Daily edition</p>
-            <h1 class="title">Chortle <span class="beta">Beta</span></h1>
+            <h1 class="title">Chortle</h1>
         </div>
         <button class="help action-button" type="button" aria-label={$showInstructions ? "Close instructions" : "Show instructions"} title={$showInstructions ? "Close instructions" : "Show instructions"} on:click={(event) => { toggleInstructions(); event.currentTarget.blur(); }}><span class="help-mark" aria-hidden="true">?</span></button>
     </header>
@@ -48,7 +49,6 @@
     .branding { grid-column: 2; min-width: 0; }
     .edition { margin: 0; color: var(--muted); font: 700 0.6rem/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; }
     .title { margin: 0.25rem 0 0; font: 700 clamp(2.25rem, 7vw, 3.35rem)/0.88 var(--display); letter-spacing: -0.07em; text-transform: uppercase; }
-    .beta { display: inline-block; margin-left: 0.18em; color: var(--burgundy); font: 700 0.24em/1 var(--mono); letter-spacing: 0.12em; vertical-align: middle; }
     .help { grid-column: 3; grid-row: 1; justify-self: end; align-self: start; width: 2.75rem; height: 2.75rem; min-width: 0; margin-top: 0.18rem; padding: 0; border: 0; background: transparent; color: var(--muted); display: grid; place-items: center; box-sizing: border-box; appearance: none; -webkit-appearance: none; overflow: visible; font: 700 1rem/1 var(--sans); letter-spacing: 0; }
     .help-mark { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border: 1px solid var(--line); line-height: 1; font-size: 0.9rem; }
     .help:active { background: transparent; }

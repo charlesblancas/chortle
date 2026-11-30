@@ -521,7 +521,7 @@ test("share result offers manual text when desktop clipboard access fails", asyn
     const result = page.getByRole("dialog", { name: /Solved in 1\/4/ });
     await result.getByRole("button", { name: "Share result" }).click();
     await expect(result.getByRole("status")).toHaveText(/Copy failed\. Select the result text below and copy it manually\./);
-    await expect(result.getByRole("textbox", { name: "Result text to copy manually" })).toHaveValue(/CHORTLE BETA #0001 1\/4/);
+    await expect(result.getByRole("textbox", { name: "Result text to copy manually" })).toHaveValue(/CHORTLE #0001 1\/4/);
 });
 
 test("result modal keeps its size when the share status appears", async ({ page }) => {
@@ -608,7 +608,7 @@ test.describe("mobile result copying", () => {
         const manualCopy = result.getByRole("textbox", { name: "Result text to copy manually" });
         await expect(manualCopy).toBeVisible();
         await expect(manualCopy).toBeFocused();
-        await expect(manualCopy).toHaveValue(/CHORTLE BETA #0001 1\/4/);
+        await expect(manualCopy).toHaveValue(/CHORTLE #0001 1\/4/);
     });
 
     test("opens the native share sheet when mobile sharing is available", async ({ page }) => {
@@ -625,8 +625,8 @@ test.describe("mobile result copying", () => {
 
         await expect(result.getByRole("status")).toHaveText("Result shared.");
         expect(await page.evaluate(() => window.__sharedResult)).toEqual({
-            title: "CHORTLE BETA #0001",
-            text: "CHORTLE BETA #0001 1/4\nhttps://chortle.charlesblancas.com\n🟩🟩🟩🟩🟩\nPerfect game! No extra moves.",
+            title: "CHORTLE #0001",
+            text: "CHORTLE #0001 1/4\nhttps://chortle.charlesblancas.com\n🟩🟩🟩🟩🟩\nPerfect game! No extra moves.",
         });
     });
 

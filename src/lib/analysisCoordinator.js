@@ -3,6 +3,7 @@ import { analysisEngine } from "./stockfishEngine.js";
 import { Chess } from "chess.js";
 const PREFETCH_DEPTH = 2;
 const PREFETCH_BUDGET_MS = 100;
+const MAX_DEPTH = 24;
 const MAX_RETRIES = 8;
 const RETRY_DELAY_MS = 40;
 
@@ -12,7 +13,7 @@ function terminalResult(fen) {
         if (board.isCheckmate()) {
             return { move: "", score: board.turn() === "w" ? -100000 : 100000, mate: 0 };
         }
-        if (board.isStalemate()) return { move: "", score: 0 };
+        if (board.isStalemate() || board.isThreefoldRepetition() || board.isDrawByFiftyMoves()) return { move: "", score: 0 };
     } catch { /* The engine handles invalid positions. */ }
     return null;
 }
@@ -80,7 +81,7 @@ export function createAnalysisCoordinator(engine = analysisEngine) {
         }
     }
 
-    async function start(positionFen, canonicalMove = "", { onStart = () => {}, onDepth = () => {} } = {}) {
+    async function start(positionFen, canonicalMove = "", { onStart = () => {}, onDepth = () => {}, onError = () => {} } = {}) {
         stop();
         const session = {
             id: ++nextSessionId,
@@ -104,7 +105,7 @@ export function createAnalysisCoordinator(engine = analysisEngine) {
             let previousMove;
             let mateAgreement = 0;
 
-            for (let depth = engine.nextDepth(positionFen); isCurrent(session); depth += 1) {
+            for (let depth = engine.nextDepth(positionFen); depth <= MAX_DEPTH && isCurrent(session); depth += 1) {
                 let result;
                 for (let attempt = 0; attempt < MAX_RETRIES; attempt += 1) {
                     if (!isCurrent(session)) return;
@@ -116,14 +117,18 @@ export function createAnalysisCoordinator(engine = analysisEngine) {
                         // A competing live reply may still be using the shared
                         // worker. Preserve the old retry behaviour without
                         // leaking that coordination into the view.
-                        if (error?.message === "Stockfish timed out") break;
+                        if (error?.message === "Stockfish timed out" || error?.message === "Stockfish worker failed") break;
                         // Contention is temporary, not a failed search. Keep
                         // waiting while this session remains active.
                         if (error?.message === "Engine is already searching") attempt -= 1;
                         await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
                     }
                 }
-                if (!isCurrent(session) || !result) return;
+                if (!isCurrent(session)) return;
+                if (!result) {
+                    onError({ positionFen, canonicalMove });
+                    return;
+                }
                 if (Number.isInteger(result.mate) && result.mate !== 0 && result.move) {
                     mateAgreement = result.mate === previousMate && result.move === previousMove
                         ? mateAgreement + 1 : 1;
@@ -133,7 +138,7 @@ export function createAnalysisCoordinator(engine = analysisEngine) {
                     mateAgreement = 0;
                     previousMate = previousMove = undefined;
                 }
-                const complete = Math.abs(result.mate) === 1 || mateAgreement >= 3;
+                const complete = Math.abs(result.mate) === 1 || mateAgreement >= 3 || depth >= MAX_DEPTH;
                 if (complete) result = { ...result, analysisComplete: true };
                 engine.cache(positionFen, depth, result);
                 if (!isCurrent(session)) return;
@@ -144,9 +149,12 @@ export function createAnalysisCoordinator(engine = analysisEngine) {
             }
         } catch (error) {
             // Cancellation is expected during navigation, closing, and page
-            // discard. Other analysis failures are optional too: the caller
-            // already has the cached/material fallback to display.
-            if (!isCancellation(error)) return;
+            // discard. Other analysis failures are optional too: notify the
+            // caller so it can revert to a safe fallback.
+            if (!isCancellation(error)) {
+                if (isCurrent(session)) onError({ positionFen, canonicalMove, error });
+                return;
+            }
         } finally {
             if (activeSession === session) activeSession = undefined;
         }
